@@ -105,7 +105,7 @@
       this.stats.wave = n;
       this.waveState = 'fighting';
       this.waveTimer = 0;
-      var count = Math.min(4 + Math.floor(n * 1.1), 10);
+      var count = n === 1 ? 2 : Math.min(4 + Math.floor(n * 1.1), 10);
       var pool = ['drone'];
       if (n >= 2) pool.push('swift');
       if (n >= 3) pool.push('spread');
@@ -146,7 +146,7 @@
         drift: (Math.random() < 0.5 ? -1 : 1) * def.drift * U.rand(0.7, 1.3),
         hp: def.hp,
         maxHp: def.hp,
-        cool: U.rand(0.5, 1.3) * intervalScale,
+        cool: (this.wave === 1 ? U.rand(1.4, 2.4) : U.rand(0.6, 1.4)) * intervalScale,
         interval: def.interval * intervalScale,
         charge: 0,
         charging: false,

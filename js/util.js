@@ -22,7 +22,7 @@
 
     START_HEARTS: 3,
     MAX_HEARTS: 4,
-    INVULN: 1.25,
+    INVULN: 1.5,
 
     SURGE_PER_DEFLECT: 0.09,
     SURGE_PER_KILL: 0.06,
