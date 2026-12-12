@@ -1,0 +1,119 @@
+@font-face {
+  font-family: 'Russo One';
+  src: url('assets/RussoOne-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #05070f;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Russo One', 'Trebuchet MS', sans-serif;
+  color: #dff6ff;
+  touch-action: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+#ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#topRight {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.iconBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(126, 249, 255, 0.28);
+  background: rgba(10, 20, 40, 0.55);
+  color: #9fe8ff;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+}
+.iconBtn:hover { background: rgba(20, 44, 74, 0.8); border-color: rgba(126, 249, 255, 0.6); }
+.iconBtn:active { transform: scale(0.94); }
+.iconBtn.muted { color: #6b7a92; border-color: rgba(107, 122, 146, 0.35); }
+
+.surgeBtn {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 2px solid rgba(126, 249, 255, 0.25);
+  background: radial-gradient(circle at 50% 40%, rgba(18, 44, 74, 0.9), rgba(8, 16, 32, 0.9));
+  color: #6f8aa6;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.surgeBtn .surgeHint { font-size: 9px; letter-spacing: 2px; opacity: 0.7; }
+.surgeBtn.ready {
+  color: #06202c;
+  background: radial-gradient(circle at 50% 38%, #b9fbff, #35d6f2 62%, #1f9dc4);
+  border-color: #e6feff;
+  box-shadow: 0 0 26px rgba(83, 226, 255, 0.75), 0 0 60px rgba(83, 226, 255, 0.35);
+  animation: surgePulse 1.5s ease-in-out infinite;
+}
+.surgeBtn.ready:active { transform: scale(0.93); }
+.surgeBtn.hidden { display: none; }
+
+@keyframes surgePulse {
+  0%, 100% { box-shadow: 0 0 22px rgba(83, 226, 255, 0.6), 0 0 48px rgba(83, 226, 255, 0.25); }
+  50% { box-shadow: 0 0 34px rgba(83, 226, 255, 0.95), 0 0 74px rgba(83, 226, 255, 0.45); }
+}
+
+@media (max-width: 560px), (max-height: 420px) {
+  .surgeBtn { width: 74px; height: 74px; font-size: 11px; }
+  .iconBtn { width: 36px; height: 36px; font-size: 13px; }
+}

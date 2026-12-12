@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parrylight cover</title>
+<style>
+  @font-face {
+    font-family: 'Russo One';
+    src: url('assets/RussoOne-Regular.ttf') format('truetype');
+  }
+  html, body { margin: 0; padding: 0; background: #04060d; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var W = parseInt(params.get('w') || '1920', 10);
+  var H = parseInt(params.get('h') || '1080', 10);
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  canvas.width = W;
+  canvas.height = H;
+
+  var TAU = Math.PI * 2;
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function poly(cx, cy, radius, sides, rot, squash) {
+    ctx.beginPath();
+    for (var i = 0; i < sides; i++) {
+      var a = rot + (i / sides) * TAU - Math.PI / 2;
+      var x = cx + Math.cos(a) * radius;
+      var y = cy + Math.sin(a) * radius * (squash || 1);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function draw() {
+    var landscape = W / H > 1.2;
+    var portrait = H / W > 1.2;
+
+    // ---- background ----
+    var bg = ctx.createRadialGradient(W * 0.62, H * 0.42, 10, W * 0.55, H * 0.5, Math.max(W, H) * 0.85);
+    bg.addColorStop(0, '#132347');
+    bg.addColorStop(0.4, '#0a1128');
+    bg.addColorStop(1, '#03050c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // ---- arena geometry ----
+    var ax = landscape ? W * 0.735 : W * 0.5;
+    var ay = landscape ? H * 0.5 : (portrait ? H * 0.40 : H * 0.42);
+    var R = landscape ? H * 0.42 : (portrait ? W * 0.44 : W * 0.42);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(110, 180, 235, 0.13)';
+    ctx.lineWidth = Math.max(1, R * 0.004);
+    for (var i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(ax, ay, R * (0.5 + i * 0.28), 0, TAU);
+      ctx.stroke();
+    }
+    for (var sp = 0; sp < 16; sp++) {
+      var sa = (sp / 16) * TAU;
+      ctx.beginPath();
+      ctx.moveTo(ax + Math.cos(sa) * R * 0.3, ay + Math.sin(sa) * R * 0.3);
+      ctx.lineTo(ax + Math.cos(sa) * R * 1.12, ay + Math.sin(sa) * R * 1.12);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // ---- light streaks (deflected shots) ----
+    function streak(x1, y1, x2, y2, color, width, alpha) {
+      var g = ctx.createLinearGradient(x1, y1, x2, y2);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(0.55, color);
+      g.addColorStop(1, 'rgba(255,255,255,0.9)');
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = g;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = width * 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x2, y2, width * 0.62, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    streak(ax - R * 1.02, ay + R * 0.58, ax - R * 0.44, ay + R * 0.22, '#63e2ff', R * 0.024, 0.9);
+    streak(ax + R * 1.02, ay - R * 0.74, ax + R * 0.36, ay - R * 0.3, '#8ef7ff', R * 0.02, 0.7);
+    streak(ax + R * 0.88, ay + R * 0.88, ax + R * 0.3, ay + R * 0.3, '#ff5d7a', R * 0.016, 0.45);
+
+    // ---- crystal core ----
+    var cr = R * 0.34;
+    ctx.save();
+    var glow = ctx.createRadialGradient(ax, ay, cr * 0.2, ax, ay, cr * 4.2);
+    glow.addColorStop(0, 'rgba(150, 248, 255, 0.6)');
+    glow.addColorStop(0.3, 'rgba(70, 160, 255, 0.26)');
+    glow.addColorStop(1, 'rgba(40, 90, 200, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(ax, ay, cr * 4.2, 0, TAU);
+    ctx.fill();
+
+    var sides = 6;
+    var rot0 = 0.42;
+    function crystalPath(scale, off) {
+      ctx.beginPath();
+      for (var i = 0; i < sides; i++) {
+        var a = rot0 + (i / sides) * TAU;
+        var rr2 = cr * scale * (i % 2 === 0 ? 1 : 0.9);
+        var x = ax + Math.cos(a) * rr2 + (off || 0);
+        var y = ay + Math.sin(a) * rr2 + (off || 0);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    }
+
+    // drop shadow under the crystal
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = 'rgba(2, 8, 24, 0.9)';
+    crystalPath(1.06, cr * 0.06);
+    ctx.fill();
+    ctx.restore();
+
+    crystalPath(1, 0);
+    var body = ctx.createLinearGradient(ax - cr, ay - cr, ax + cr * 0.6, ay + cr);
+    body.addColorStop(0, '#ffffff');
+    body.addColorStop(0.28, '#d8fbff');
+    body.addColorStop(0.62, '#7fe9ff');
+    body.addColorStop(1, '#2f8fe0');
+    ctx.fillStyle = body;
+    ctx.fill();
+
+    // facet shading
+    ctx.save();
+    ctx.beginPath();
+    for (var f2 = 0; f2 < sides; f2++) {
+      var fa2 = rot0 + (f2 / sides) * TAU;
+      var fb2 = rot0 + ((f2 + 1) / sides) * TAU;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax + Math.cos(fa2) * cr, ay + Math.sin(fa2) * cr);
+      ctx.lineTo(ax + Math.cos(fb2) * cr * 0.9, ay + Math.sin(fb2) * cr * 0.9);
+      ctx.closePath();
+      ctx.fillStyle = f2 % 2 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(30, 120, 210, 0.18)';
+      ctx.fill();
+    }
+    ctx.restore();
+
+    crystalPath(1, 0);
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = Math.max(2, cr * 0.03);
+    ctx.stroke();
+
+    // specular streak
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(2, cr * 0.05);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ax - cr * 0.5, ay - cr * 0.52);
+    ctx.lineTo(ax - cr * 0.02, ay - cr * 0.86);
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+
+    // ---- shield arc ----
+    var sr = cr * 1.95;
+    var arc = 1.85;
+    var thick = cr * 0.42;
+    var baseAngle = -Math.PI * 0.78;
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(baseAngle);
+    ctx.lineCap = 'round';
+
+    var cover = ctx.createRadialGradient(0, 0, sr * 0.6, 0, 0, sr * 1.4);
+    cover.addColorStop(0, 'rgba(99, 226, 255, 0)');
+    cover.addColorStop(0.7, 'rgba(99, 226, 255, 0.16)');
+    cover.addColorStop(1, 'rgba(99, 226, 255, 0)');
+    ctx.fillStyle = cover;
+    ctx.beginPath();
+    ctx.arc(0, 0, sr * 1.4, -arc / 2, arc / 2);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    var segs = 5;
+    var gap = 0.07;
+    var segArc = (arc - gap * (segs - 1)) / segs;
+    for (var s2 = 0; s2 < segs; s2++) {
+      var st = -arc / 2 + s2 * (segArc + gap);
+      var en = st + segArc;
+      var sg = ctx.createLinearGradient(0, -sr, 0, sr);
+      sg.addColorStop(0, '#9b7dff');
+      sg.addColorStop(1, '#2fd4ff');
+      ctx.strokeStyle = sg;
+      ctx.shadowColor = 'rgba(99, 226, 255, 0.95)';
+      ctx.shadowBlur = thick * 1.6;
+      ctx.lineWidth = thick;
+      ctx.beginPath();
+      ctx.arc(0, 0, sr, st, en);
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(230, 253, 255, 0.75)';
+      ctx.lineWidth = thick * 0.14;
+      ctx.beginPath();
+      ctx.arc(0, 0, sr + thick * 0.4, st + 0.02, en - 0.02);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // ---- enemy shards ----
+    var enemies = [
+      { x: ax + R * 0.95, y: ay - R * 0.62, r: R * 0.11, sides: 3, c: '#ff5c8a', rot: 0.6 },
+      { x: ax - R * 0.9, y: ay - R * 0.42, r: R * 0.09, sides: 4, c: '#ffb020', rot: 0.2 },
+      { x: ax + R * 0.72, y: ay + R * 0.8, r: R * 0.085, sides: 6, c: '#b46bff', rot: 1.1 },
+      { x: ax - R * 0.95, y: ay + R * 0.62, r: R * 0.075, sides: 4, c: '#3dffa8', rot: 0.9 },
+      { x: ax - R * 0.35, y: ay - R * 1.0, r: R * 0.07, sides: 5, c: '#ff4b4b', rot: 0.3 }
+    ];
+
+    for (var e2 = 0; e2 < enemies.length; e2++) {
+      var en2 = enemies[e2];
+      ctx.save();
+      ctx.shadowColor = en2.c;
+      ctx.shadowBlur = en2.r * 0.9;
+      poly(en2.x, en2.y, en2.r, en2.sides, en2.rot);
+      var eg = ctx.createRadialGradient(en2.x, en2.y, en2.r * 0.1, en2.x, en2.y, en2.r);
+      eg.addColorStop(0, '#ffffff');
+      eg.addColorStop(0.4, en2.c);
+      eg.addColorStop(1, 'rgba(20,8,30,0.85)');
+      ctx.fillStyle = eg;
+      ctx.fill();
+      ctx.strokeStyle = en2.c;
+      ctx.lineWidth = en2.r * 0.09;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ---- sparks ----
+    ctx.save();
+    for (var p = 0; p < 46; p++) {
+      var pa = Math.random() * TAU;
+      var pd = R * (0.4 + Math.random() * 1.1);
+      var px = ax + Math.cos(pa) * pd;
+      var py = ay + Math.sin(pa) * pd;
+      ctx.globalAlpha = 0.15 + Math.random() * 0.6;
+      ctx.fillStyle = Math.random() < 0.5 ? '#bff6ff' : '#ffd2a1';
+      ctx.beginPath();
+      ctx.arc(px, py, Math.random() * R * 0.008 + 1, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // ---- title ----
+    var title = 'PARRYLIGHT';
+    var targetW = landscape ? W * 0.415 : W * 0.86;
+    var titleSize = landscape ? H * 0.16 : W * 0.19;
+    var tx, ty, align;
+    if (landscape) {
+      tx = W * 0.055;
+      ty = H * 0.5;
+      align = 'left';
+    } else if (portrait) {
+      tx = W * 0.5;
+      ty = H * 0.82;
+      align = 'center';
+    } else {
+      tx = W * 0.5;
+      ty = H * 0.8;
+      align = 'center';
+    }
+
+    ctx.save();
+    ctx.font = '400 ' + titleSize + 'px "Russo One", sans-serif';
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = (titleSize * 0.03) + 'px';
+    var measured = ctx.measureText(title).width;
+    if (measured > 0) {
+      titleSize = titleSize * (targetW / measured);
+      ctx.font = '400 ' + titleSize + 'px "Russo One", sans-serif';
+      if (ctx.letterSpacing !== undefined) ctx.letterSpacing = (titleSize * 0.03) + 'px';
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.font = '400 ' + titleSize + 'px "Russo One", sans-serif';
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = (titleSize * 0.04) + 'px';
+
+    // soft glow behind the wordmark
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.shadowColor = 'rgba(99, 226, 255, 0.9)';
+    ctx.shadowBlur = titleSize * 0.55;
+    ctx.fillStyle = 'rgba(160, 245, 255, 0.35)';
+    ctx.fillText(title, tx, ty);
+    ctx.restore();
+
+    var tg = ctx.createLinearGradient(tx - titleSize * 2, ty - titleSize * 0.6, tx + titleSize * 2, ty + titleSize * 0.6);
+    tg.addColorStop(0, '#ffffff');
+    tg.addColorStop(0.45, '#d8f9ff');
+    tg.addColorStop(1, '#5fd8ff');
+    ctx.fillStyle = tg;
+    ctx.shadowColor = 'rgba(99, 226, 255, 0.75)';
+    ctx.shadowBlur = titleSize * 0.18;
+    ctx.fillText(title, tx, ty);
+
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = Math.max(1, titleSize * 0.012);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.strokeText(title, tx, ty);
+    ctx.restore();
+
+    // ---- vignette ----
+    var vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.35, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+    vg.addColorStop(0, 'rgba(2,4,10,0)');
+    vg.addColorStop(1, 'rgba(2,4,10,0.66)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+
+    document.title = 'COVER READY ' + W + 'x' + H;
+  }
+
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('400 64px "Russo One"').then(draw).catch(draw);
+  } else {
+    draw();
+  }
+})();
+</script>
+</body>
+</html>

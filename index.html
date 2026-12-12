@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Parrylight</title>
+<meta name="description" content="Parrylight is a fast arcade defence game. You have no weapon, only a rotating shard shield. Deflect every shot back at the enemies that fired it.">
+<meta name="theme-color" content="#05070f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Parrylight game"></canvas>
+
+  <div id="ui">
+    <div id="topRight">
+      <button id="muteBtn" class="iconBtn" type="button" aria-label="Toggle sound" title="Sound (M)">
+        <span id="muteIcon">&#9834;</span>
+      </button>
+      <button id="pauseBtn" class="iconBtn" type="button" aria-label="Pause" title="Pause (P)">
+        <span>II</span>
+      </button>
+    </div>
+    <button id="surgeBtn" class="surgeBtn" type="button" aria-label="Release surge">
+      <span class="surgeLabel">SURGE</span>
+      <span class="surgeHint">SPACE</span>
+    </button>
+  </div>
+
+  <div id="testout" hidden></div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
